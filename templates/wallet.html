@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block title %}My Wallet – CashFlow{% endblock %}
+{% block page_heading %}My Wallet &amp; Operational Queues{% endblock %}
+{% block page_subheading %}Manage your wallet, FIFO pending queue, Priority Heap, and LIFO Undo Stack{% endblock %}
+
+{% block content %}
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="cf-card gradient-wallet h-100">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <div>
+                    <div class="small text-muted fw-semibold">Wallet Owner</div>
+                    <h2 class="h4 fw-bold mb-0">{{ user.full_name }}</h2>
+                    <div class="mono small mt-1">{{ stats.wallet_code }} &bull; @{{ user.username }}</div>
+                </div>
+                <span class="badge-pastel badge-success-soft text-capitalize">{{ stats.wallet_status }}</span>
+            </div>
+            <div class="my-4">
+                <div class="small text-muted">Available Balance</div>
+                <div class="display-5 fw-bold">{{ stats.balance_formatted }}</div>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{{ url_for('wallet.add_money_view') }}" class="btn btn-cf-primary"><i class="bi bi-plus-lg me-1"></i>Add Money</a>
+                <a href="{{ url_for('wallet.send_money_view') }}" class="btn btn-cf-pastel"><i class="bi bi-send me-1"></i>Send Money</a>
+                <a href="{{ url_for('wallet.withdraw_money_view') }}" class="btn btn-cf-pink"><i class="bi bi-bank me-1"></i>Withdraw</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- LIFO Undo Stack Panel -->
+    <div class="col-lg-6">
+        <div class="cf-card h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h2 class="h6 fw-bold mb-0"><i class="bi bi-stack me-2"></i>LIFO Undo Stack (Reversible Operations)</h2>
+                    <div class="small text-muted">Popping records a new compensating transaction</div>
+                </div>
+                <form method="POST" action="{{ url_for('wallet.undo_operation') }}">
+                    <button type="submit" class="btn btn-sm btn-cf-pink" {% if undo_stack.size == 0 %}disabled{% endif %}>
+                        <i class="bi bi-arrow-counterclockwise me-1"></i>Undo Latest
+                    </button>
+                </form>
+            </div>
+            {% if undo_stack.frames %}
+            <div class="d-flex flex-column gap-2" style="max-height: 220px; overflow-y: auto;">
+                {% for frame in undo_stack.frames[:6] %}
+                <div class="p-2 px-3 rounded-3 border {% if frame.is_top %}bg-lavender{% else %}bg-cream{% endif %} d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="small fw-bold">{{ frame.data.operation_label }}</span>
+                        {% if frame.is_top %}<span class="badge bg-dark ms-1">TOP</span>{% endif %}
+                    </div>
+                    <span class="mono small fw-bold">{{ frame.data.amount_formatted }}</span>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="p-3 rounded-4 bg-cream text-muted small">No reversible operations currently on the stack.</div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Pending FIFO Queue & Max-Heap Priority Queue -->
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="cf-card h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h2 class="h6 fw-bold mb-0"><i class="bi bi-arrow-right-square me-2"></i>FIFO Pending Queue</h2>
+                    <div class="small text-muted">Front: {{ pending_queue.front }} &bull; Size: {{ pending_queue.size }}</div>
+                </div>
+                <form method="POST" action="{{ url_for('wallet.process_fifo') }}">
+                    <button type="submit" class="btn btn-sm btn-cf-mint" {% if pending_queue.size == 0 %}disabled{% endif %}>
+                        Process Next (FIFO)
+                    </button>
+                </form>
+            </div>
+            {% if pending_queue['items'] %}
+            <div class="d-flex flex-column gap-2">
+                {% for item in pending_queue['items'] %}
+                <div class="p-3 rounded-4 {% if item.is_front %}bg-mint{% else %}bg-cream{% endif %} border d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="mono fw-bold small">{{ item.data.tx_ref }} {% if item.is_front %}<span class="badge bg-dark">FRONT</span>{% endif %}</div>
+                        <div class="small text-muted">{{ item.data.description }} ({{ item.data.sender_wallet_code }} &rarr; {{ item.data.receiver_wallet_code }})</div>
+                    </div>
+                    <div class="text-end">
+                        <div class="fw-bold">{{ item.data.amount_formatted }}</div>
+                        <span class="badge-pastel badge-pending-soft">P={{ item.data.priority }}</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-muted small mb-0">Your FIFO pending queue is empty. Queue a transfer on the Send Money page to test FIFO vs Priority processing.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="cf-card h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h2 class="h6 fw-bold mb-0"><i class="bi bi-lightning-charge me-2"></i>Max-Heap Priority Queue</h2>
+                    <div class="small text-muted">Highest Priority Extracted First (O(log n))</div>
+                </div>
+                <form method="POST" action="{{ url_for('wallet.process_priority') }}">
+                    <button type="submit" class="btn btn-sm btn-cf-pastel" {% if priority_queue.size == 0 %}disabled{% endif %}>
+                        Process Highest Priority
+                    </button>
+                </form>
+            </div>
+            {% if priority_queue.heap %}
+            <div class="d-flex flex-column gap-2">
+                {% for node in priority_queue.heap %}
+                <div class="p-3 rounded-4 {% if node.heap_index == 0 %}bg-lavender{% else %}bg-cream{% endif %} border d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="mono fw-bold small">Heap[{{ node.heap_index }}] &bull; {{ node.data.tx_ref }}</div>
+                        <div class="small text-muted">{{ node.data.description }}</div>
+                    </div>
+                    <div class="text-end">
+                        <div class="fw-bold">{{ node.data.amount_formatted }}</div>
+                        <span class="badge-pastel badge-purple-soft">Priority {{ node.priority }}</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-muted small mb-0">No pending items in Priority Queue.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

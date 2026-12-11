@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Login – CashFlow{% endblock %}
+
+{% block public_content %}
+<div class="container py-5 my-auto">
+    <div class="row justify-content-center">
+        <div class="col-md-7 col-lg-5">
+            <div class="text-center mb-4">
+                <a href="{{ url_for('auth.index') }}" class="brand-logo justify-content-center mb-2">
+                    <span class="brand-icon"><i class="bi bi-wallet2"></i></span>
+                    <span>CashFlow</span>
+                </a>
+                <p class="text-muted mb-0">Sign in to manage your pastel digital wallet</p>
+            </div>
+
+            <div class="cf-card p-4 p-md-5">
+                <h2 class="h4 fw-bold mb-3">Welcome Back</h2>
+                <form method="POST" action="{{ url_for('auth.login') }}">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Username or Email</label>
+                        <input type="text" name="identifier" class="form-control" value="{{ identifier or '' }}" placeholder="e.g. aarav or aarav@cashflow.edu" required>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Password</label>
+                        <input type="password" name="password" class="form-control" placeholder="Enter password" required>
+                    </div>
+                    <button type="submit" class="btn btn-cf-primary w-100 py-2 mb-3">
+                        <i class="bi bi-box-arrow-in-right me-2"></i>Sign In
+                    </button>
+                </form>
+
+                <div class="p-3 rounded-4 bg-cream border mt-2">
+                    <div class="small fw-bold mb-2"><i class="bi bi-key me-1"></i>Demo Accounts</div>
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="button" class="btn btn-sm btn-cf-pastel" onclick="fillDemoLogin('aarav','password123')">
+                            User: aarav / password123
+                        </button>
+                        <button type="button" class="btn btn-sm btn-cf-mint" onclick="fillDemoLogin('priya','password123')">
+                            User: priya / password123
+                        </button>
+                        <button type="button" class="btn btn-sm btn-cf-pink" onclick="fillDemoLogin('admin','admin123')">
+                            Admin: admin / admin123
+                        </button>
+                    </div>
+                </div>
+
+                <div class="text-center mt-4 small text-muted">
+                    New to CashFlow? <a href="{{ url_for('auth.register') }}" class="fw-bold text-decoration-none">Create your wallet</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+function fillDemoLogin(u, p) {
+    document.querySelector('input[name="identifier"]').value = u;
+    document.querySelector('input[name="password"]').value = p;
+}
+</script>
+{% endblock %}

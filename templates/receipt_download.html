@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CashFlow Payment Receipt - {{ tx.tx_ref }}</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #FFFCF2; color: #443B50; padding: 32px; }
+        .card { max-width: 620px; margin: 0 auto; background: #FFFFFF; border-radius: 18px; padding: 32px; border: 1px solid #e6e0ee; }
+        .banner { background: linear-gradient(135deg, #DFD5F5, #DDEFFA, #DDF2E7); border-radius: 14px; padding: 20px; text-align: center; margin: 20px 0; }
+        .row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #f2eef7; }
+        .label { color: #82778D; font-size: 14px; }
+        .value { font-weight: 700; font-size: 14px; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2 style="margin:0;">CashFlow – Digital Wallet Receipt</h2>
+        <p style="color:#82778D; margin-top:4px;">Official Simulated Payment Confirmation</p>
+        <div class="banner">
+            <div style="font-size:13px;color:#82778D;">{{ tx.display_type }}</div>
+            <div style="font-size:34px;font-weight:800;margin:6px 0;">{{ tx.amount_formatted }}</div>
+            <div style="font-family:monospace;font-weight:700;">{{ tx.tx_ref }}</div>
+        </div>
+        <div class="row"><span class="label">Status</span><span class="value">{{ tx.status }}</span></div>
+        <div class="row"><span class="label">Date &amp; Time</span><span class="value">{{ tx.created_at }}</span></div>
+        <div class="row"><span class="label">Sender</span><span class="value">{{ tx.sender_label }}</span></div>
+        <div class="row"><span class="label">Receiver</span><span class="value">{{ tx.receiver_label }}</span></div>
+        <div class="row"><span class="label">Category</span><span class="value">{{ tx.category }}</span></div>
+        <div class="row" style="border:none;"><span class="label">Description</span><span class="value">{{ tx.description or '—' }}</span></div>
+    </div>
+</body>
+</html>

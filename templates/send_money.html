@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block title %}Send Money – CashFlow{% endblock %}
+{% block page_heading %}Send Money{% endblock %}
+{% block page_subheading %}Instant O(1) Hash Table recipient lookup &amp; atomic SQLite transfer{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="cf-card p-4">
+            <div class="p-3 rounded-4 bg-lavender mb-4 d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="small text-muted fw-semibold">Available Balance</div>
+                    <div class="h4 fw-bold mb-0">{{ user.balance_formatted }}</div>
+                </div>
+                <span class="mono fw-bold">{{ user.wallet_code }}</span>
+            </div>
+
+            <form method="POST" action="{{ url_for('wallet.send_money_view') }}">
+                <input type="hidden" name="idempotency_key" value="{{ idempotency_key }}">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Recipient Username or Wallet ID *</label>
+                    <div class="input-group">
+                        <input type="text" name="recipient" id="recipientInput" class="form-control" value="{{ prefill_recipient }}" placeholder="e.g. priya or CFW100003" required>
+                        <button type="button" class="btn btn-cf-pastel" id="lookupRecipientBtn">
+                            <i class="bi bi-search me-1"></i>Verify
+                        </button>
+                    </div>
+                    <div id="lookupFeedback" class="small mt-2"></div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Amount (INR) *</label>
+                        <input type="number" name="amount" class="form-control" step="0.01" min="1" max="100000" placeholder="e.g. 500.00" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Spending Category</label>
+                        <select name="category" class="form-select">
+                            <option value="Transfer">General Transfer</option>
+                            <option value="Food & Dining">Food &amp; Dining</option>
+                            <option value="Shopping">Shopping</option>
+                            <option value="Bills & Utilities">Bills &amp; Utilities</option>
+                            <option value="Travel">Travel</option>
+                            <option value="Entertainment">Entertainment</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Note / Description (Optional)</label>
+                    <input type="text" name="description" class="form-control" maxlength="120" placeholder="e.g. Dinner split">
+                </div>
+
+                <div class="p-3 rounded-4 bg-cream border mb-4">
+                    <div class="row g-2 align-items-center">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small mb-1">Execution Mode</label>
+                            <select name="transfer_mode" id="transferModeSelect" class="form-select form-select-sm">
+                                <option value="instant">Instant Atomic Transfer</option>
+                                <option value="queued">Queue as Pending (FIFO / Priority)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6" id="priorityWrapper" style="display:none;">
+                            <label class="form-label fw-semibold small mb-1">Priority Level (1-10)</label>
+                            <input type="number" name="priority" min="1" max="10" value="5" class="form-control form-control-sm">
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-cf-primary w-100 py-2">
+                    <i class="bi bi-send-check me-2"></i>Send Money Securely
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="cf-card h-100">
+            <h2 class="h6 fw-bold mb-3"><i class="bi bi-people me-2"></i>Quick Directory (Click to Select)</h2>
+            <div class="d-flex flex-column gap-2">
+                {% for c in contacts %}
+                <button type="button" class="btn text-start p-3 rounded-4 bg-cream border d-flex justify-content-between align-items-center" onclick="selectRecipient('{{ c.wallet_code }}')">
+                    <div>
+                        <div class="fw-bold">{{ c.full_name }}</div>
+                        <div class="small text-muted">@{{ c.username }}</div>
+                    </div>
+                    <span class="badge-pastel badge-info-soft mono">{{ c.wallet_code }}</span>
+                </button>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function selectRecipient(code) {
+    const input = document.getElementById('recipientInput');
+    input.value = code;
+    document.getElementById('lookupRecipientBtn').click();
+}
+
+document.getElementById('transferModeSelect').addEventListener('change', function() {
+    document.getElementById('priorityWrapper').style.display = this.value === 'queued' ? 'block' : 'none';
+});
+
+document.getElementById('lookupRecipientBtn').addEventListener('click', async function() {
+    const q = document.getElementById('recipientInput').value.trim();
+    const box = document.getElementById('lookupFeedback');
+    if (!q) {
+        box.innerHTML = '<span class="text-danger">Please enter a username or wallet ID.</span>';
+        return;
+    }
+    const res = await fetch('/api/wallet/lookup?q=' + encodeURIComponent(q));
+    const data = await res.json();
+    if (data.found) {
+        const bucket = data.hash_trace.bucket_index;
+        box.innerHTML = `<div class="p-2 rounded-3 bg-mint text-dark mt-1">
+            <i class="bi bi-check-circle-fill me-1"></i>
+            <strong>${data.recipient.full_name}</strong> (${data.recipient.wallet_code})
+            <span class="text-muted ms-1">[Hash Bucket #${bucket}]</span>
+        </div>`;
+    } else {
+        box.innerHTML = `<div class="p-2 rounded-3 bg-pink text-dark mt-1">
+            <i class="bi bi-x-circle-fill me-1"></i> ${data.message}
+        </div>`;
+    }
+});
+</script>
+{% endblock %}

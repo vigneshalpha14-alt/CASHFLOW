@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+{% block title %}Transactions – CashFlow{% endblock %}
+{% block page_heading %}Transaction History{% endblock %}
+{% block page_subheading %}Search, filter, sort with manual algorithms, and export Pandas CSV reports{% endblock %}
+
+{% block content %}
+<div class="cf-card mb-4">
+    <form method="GET" action="{{ url_for('transactions.history') }}" id="txFilterForm">
+        <div class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold">Search Transaction ID</label>
+                <input type="text" name="search_tx" class="form-control form-control-sm" value="{{ filters.search_tx }}" placeholder="TXN...">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold">Search Wallet / Username</label>
+                <input type="text" name="search_wallet" class="form-control form-control-sm" value="{{ filters.search_wallet }}" placeholder="CFW... or username">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold">Type</label>
+                <select name="tx_type" class="form-select form-select-sm">
+                    <option value="">All Types</option>
+                    <option value="Money Added" {% if filters.tx_type == 'Money Added' %}selected{% endif %}>Money Added</option>
+                    <option value="Money Sent" {% if filters.tx_type == 'Money Sent' %}selected{% endif %}>Money Sent</option>
+                    <option value="Money Received" {% if filters.tx_type == 'Money Received' %}selected{% endif %}>Money Received</option>
+                    <option value="Money Withdrawn" {% if filters.tx_type == 'Money Withdrawn' %}selected{% endif %}>Money Withdrawn</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold">Status</label>
+                <select name="status" class="form-select form-select-sm">
+                    <option value="">All Statuses</option>
+                    <option value="Successful" {% if filters.status == 'Successful' %}selected{% endif %}>Successful</option>
+                    <option value="Pending" {% if filters.status == 'Pending' %}selected{% endif %}>Pending</option>
+                    <option value="Failed" {% if filters.status == 'Failed' %}selected{% endif %}>Failed</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold">Sort By</label>
+                <select name="sort_by" class="form-select form-select-sm">
+                    <option value="newest" {% if sort_by == 'newest' %}selected{% endif %}>Newest First</option>
+                    <option value="oldest" {% if sort_by == 'oldest' %}selected{% endif %}>Oldest First</option>
+                    <option value="amount_desc" {% if sort_by == 'amount_desc' %}selected{% endif %}>Amount (High &rarr; Low)</option>
+                    <option value="amount_asc" {% if sort_by == 'amount_asc' %}selected{% endif %}>Amount (Low &rarr; High)</option>
+                    <option value="type" {% if sort_by == 'type' %}selected{% endif %}>Transaction Type</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold">From Date</label>
+                <input type="date" name="date_from" class="form-control form-control-sm" value="{{ filters.date_from }}">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold">To Date</label>
+                <input type="date" name="date_to" class="form-control form-control-sm" value="{{ filters.date_to }}">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold">Min Amount (₹)</label>
+                <input type="number" name="min_amount" step="0.01" class="form-control form-control-sm" value="{{ filters.min_amount }}">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold">Max Amount (₹)</label>
+                <input type="number" name="max_amount" step="0.01" class="form-control form-control-sm" value="{{ filters.max_amount }}">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold">Sorting Algorithm</label>
+                <select name="algorithm" class="form-select form-select-sm">
+                    <option value="merge" {% if algorithm == 'merge' %}selected{% endif %}>Merge Sort</option>
+                    <option value="quick" {% if algorithm == 'quick' %}selected{% endif %}>Quick Sort</option>
+                    <option value="bubble" {% if algorithm == 'bubble' %}selected{% endif %}>Bubble Sort</option>
+                    <option value="selection" {% if algorithm == 'selection' %}selected{% endif %}>Selection Sort</option>
+                </select>
+            </div>
+            <div class="col-md-2 d-flex align-items-end gap-1">
+                <button type="submit" class="btn btn-sm btn-cf-primary flex-fill px-2">Apply</button>
+                <a href="{{ url_for('transactions.history') }}" class="btn btn-sm btn-cf-pastel flex-fill px-2 text-center">Reset</a>
+            </div>
+        </div>
+    </form>
+
+    <div class="mt-3 pt-3 border-top d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div class="small text-muted">
+            Sorted with <strong>{{ sort_stats.algorithm }}</strong>:
+            <span class="mono">{{ sort_stats.comparisons }}</span> comparisons,
+            <span class="mono">{{ sort_stats.swaps }}</span> swaps/merges in
+            <span class="mono">{{ sort_stats.elapsed_ms }} ms</span>
+            &bull; BST Min/Max:
+            <strong>{{ '₹%.2f'|format((bst.min_amount_paise or 0)/100) }}</strong> /
+            <strong>{{ '₹%.2f'|format((bst.max_amount_paise or 0)/100) }}</strong>
+        </div>
+        <a href="{{ url_for('transactions.export_csv', **request.args) }}" class="btn btn-sm btn-cf-mint">
+            <i class="bi bi-file-earmark-spreadsheet me-1"></i>Download CSV Report (Pandas)
+        </a>
+    </div>
+</div>
+
+<!-- Transactions Table -->
+<div class="cf-card mb-4">
+    {% if transactions %}
+    <div class="table-responsive">
+        <table class="table table-cf">
+            <thead>
+                <tr>
+                    <th>Transaction ID</th>
+                    <th>Type &amp; Category</th>
+                    <th>Sender</th>
+                    <th>Receiver</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th>Receipt</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for tx in transactions %}
+                <tr>
+                    <td>
+                        <a href="{{ url_for('transactions.detail', tx_ref=tx.tx_ref) }}" class="mono fw-bold text-decoration-none">
+                            {{ tx.tx_ref }}
+                        </a>
+                        <div class="small text-muted">{{ tx.created_at }}</div>
+                        {% if tx.is_suspicious %}
+                        <span class="badge-pastel badge-failed-soft mt-1 d-inline-block"><i class="bi bi-shield-exclamation me-1"></i>Flagged</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="badge-pastel {% if tx.direction == 'credit' %}bg-mint{% else %}bg-lavender{% endif %}">
+                            {{ tx.display_type }}
+                        </span>
+                        <div class="small text-muted mt-1">{{ tx.category }}</div>
+                    </td>
+                    <td class="small">{{ tx.sender_label }}</td>
+                    <td class="small">{{ tx.receiver_label }}</td>
+                    <td class="fw-bold {% if tx.direction == 'credit' %}text-success{% else %}text-dark{% endif %}">
+                        {{ '+' if tx.direction == 'credit' else '-' }}{{ tx.amount_formatted }}
+                    </td>
+                    <td>
+                        <span class="badge-pastel {% if tx.status == 'Successful' %}badge-success-soft{% elif tx.status == 'Pending' %}badge-pending-soft{% else %}badge-failed-soft{% endif %}">
+                            {{ tx.status }}
+                        </span>
+                    </td>
+                    <td>
+                        <a href="{{ url_for('transactions.detail', tx_ref=tx.tx_ref) }}" class="btn btn-sm btn-cf-pastel">View</a>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="text-center py-4 text-muted">No transactions match the selected filters.</div>
+    {% endif %}
+</div>
+
+<!-- Linked List Preview Strip -->
+<div class="cf-card">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <h2 class="h6 fw-bold mb-0"><i class="bi bi-link-45deg me-1"></i>Singly Linked List Ledger Chain ({{ linked_list.size }} nodes)</h2>
+        <a href="{{ url_for('ds_lab.laboratory') }}" class="small fw-bold text-decoration-none">Inspect in DS Lab &rarr;</a>
+    </div>
+    <div class="ds-stage">
+        <div class="ds-node-chain">
+            {% for n in linked_list.nodes[:8] %}
+            <div class="ds-node-box">
+                <div class="mono fw-bold small">{{ n.data.tx_ref }}</div>
+                <div class="small text-muted">{{ n.data.display_type }}</div>
+                <div class="fw-bold mt-1">{{ n.data.amount_formatted }}</div>
+            </div>
+            {% if n.has_next %}<div class="ds-arrow">&rarr;</div>{% endif %}
+            {% endfor %}
+            <div class="badge-pastel bg-peach">NULL</div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/transactions.js') }}"></script>
+{% endblock %}

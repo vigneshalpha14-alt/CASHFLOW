@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Transaction {{ tx.tx_ref }} – CashFlow{% endblock %}
+{% block page_heading %}Transaction Receipt &amp; Details{% endblock %}
+{% block page_subheading %}Verified ledger entry and printable payment receipt{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="cf-card p-4 p-md-5">
+            <div class="d-flex justify-content-between align-items-start border-bottom pb-4 mb-4">
+                <div class="d-flex align-items-center gap-3">
+                    <span class="brand-icon"><i class="bi bi-wallet2"></i></span>
+                    <div>
+                        <h2 class="h4 fw-bold mb-0">CashFlow Receipt</h2>
+                        <div class="small text-muted">Digital Wallet Transaction Confirmation</div>
+                    </div>
+                </div>
+                <span class="badge-pastel {% if tx.status == 'Successful' %}badge-success-soft{% elif tx.status == 'Pending' %}badge-pending-soft{% else %}badge-failed-soft{% endif %} fs-6">
+                    {{ tx.status }}
+                </span>
+            </div>
+
+            <div class="text-center p-4 rounded-4 gradient-wallet mb-4">
+                <div class="small text-muted fw-semibold">{{ tx.display_type }}</div>
+                <div class="display-5 fw-bold my-1">{{ tx.amount_formatted }}</div>
+                <div class="mono small fw-semibold">Ref: {{ tx.tx_ref }}</div>
+            </div>
+
+            <div class="row g-3 mb-4">
+                <div class="col-sm-6">
+                    <div class="p-3 rounded-4 bg-cream border h-100">
+                        <div class="small text-muted">Sender</div>
+                        <div class="fw-bold mt-1">{{ tx.sender_label }}</div>
+                    </div>
+                </div>
+                <div class="col-sm-6">
+                    <div class="p-3 rounded-4 bg-cream border h-100">
+                        <div class="small text-muted">Receiver</div>
+                        <div class="fw-bold mt-1">{{ tx.receiver_label }}</div>
+                    </div>
+                </div>
+                <div class="col-sm-6">
+                    <div class="p-3 rounded-4 bg-cream border">
+                        <div class="small text-muted">Date &amp; Time</div>
+                        <div class="fw-semibold mt-1">{{ tx.created_at }}</div>
+                    </div>
+                </div>
+                <div class="col-sm-6">
+                    <div class="p-3 rounded-4 bg-cream border">
+                        <div class="small text-muted">Category</div>
+                        <div class="fw-semibold mt-1">{{ tx.category }}</div>
+                    </div>
+                </div>
+                <div class="col-12">
+                    <div class="p-3 rounded-4 bg-cream border">
+                        <div class="small text-muted">Description</div>
+                        <div class="fw-semibold mt-1">{{ tx.description or '—' }}</div>
+                    </div>
+                </div>
+                {% if tx.is_suspicious %}
+                <div class="col-12">
+                    <div class="p-3 rounded-4 bg-pink border">
+                        <div class="fw-bold small"><i class="bi bi-shield-exclamation me-1"></i>Suspicious Activity Alert</div>
+                        <div class="small mt-1">{{ tx.suspicious_reason }}</div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="d-flex flex-wrap gap-2 justify-content-between no-print">
+                <a href="{{ url_for('transactions.history') }}" class="btn btn-cf-pastel">
+                    <i class="bi bi-arrow-left me-1"></i>Back to History
+                </a>
+                <div class="d-flex gap-2">
+                    <button type="button" onclick="window.print()" class="btn btn-cf-mint">
+                        <i class="bi bi-printer me-1"></i>Print Receipt
+                    </button>
+                    <a href="{{ url_for('transactions.download_receipt', tx_ref=tx.tx_ref) }}" class="btn btn-cf-primary">
+                        <i class="bi bi-download me-1"></i>Download Receipt
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

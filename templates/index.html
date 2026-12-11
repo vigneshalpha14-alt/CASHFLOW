@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}CashFlow – Pastel Digital Wallet &amp; DS Platform{% endblock %}
+
+{% block public_content %}
+<nav class="navbar navbar-expand-lg py-3 bg-cream border-bottom">
+    <div class="container">
+        <a class="brand-logo" href="{{ url_for('auth.index') }}">
+            <span class="brand-icon"><i class="bi bi-wallet2"></i></span>
+            <span>CashFlow</span>
+        </a>
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('auth.login') }}" class="btn btn-cf-pastel px-4">Login</a>
+            <a href="{{ url_for('auth.register') }}" class="btn btn-cf-primary px-4">Create Wallet</a>
+        </div>
+    </div>
+</nav>
+
+<section class="py-5 flex-grow-1 d-flex align-items-center">
+    <div class="container py-3">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <span class="badge-pastel bg-lavender mb-3 d-inline-block">
+                    <i class="bi bi-diagram-3 me-1"></i> Data Structures Mini Project
+                </span>
+                <h1 class="display-5 fw-bold lh-sm mb-3">
+                    Pastel Digital Wallet Powered by Real Data Structures.
+                </h1>
+                <p class="lead text-muted mb-4">
+                    CashFlow simulates a modern UPI-inspired payment platform with atomic SQLite transfers, interactive Chart.js analytics, Pandas reports, and a live DS Laboratory.
+                </p>
+                <div class="d-flex flex-wrap gap-3 mb-4">
+                    <a href="{{ url_for('auth.register') }}" class="btn btn-cf-primary btn-lg px-4">
+                        <i class="bi bi-sparkles me-2"></i>Get Started Free
+                    </a>
+                    <a href="{{ url_for('auth.login') }}" class="btn btn-cf-pastel btn-lg px-4">
+                        <i class="bi bi-box-arrow-in-right me-2"></i>Demo Login
+                    </a>
+                </div>
+                <div class="row g-3 pt-2">
+                    <div class="col-4">
+                        <div class="p-3 rounded-4 bg-mint text-center">
+                            <div class="fw-bold fs-5">7 DS</div>
+                            <div class="small text-muted">Manual Modules</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="p-3 rounded-4 bg-sky text-center">
+                            <div class="fw-bold fs-5">ACID</div>
+                            <div class="small text-muted">Paise Ledger</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="p-3 rounded-4 bg-peach text-center">
+                            <div class="fw-bold fs-5">4 Sorts</div>
+                            <div class="small text-muted">Live Benchmark</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="cf-card gradient-wallet p-4 p-md-5">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <div>
+                            <div class="small text-muted fw-semibold">CashFlow Preview Wallet</div>
+                            <div class="fs-2 fw-bold">₹18,450.00</div>
+                        </div>
+                        <span class="brand-icon bg-white"><i class="bi bi-lightning-charge-fill"></i></span>
+                    </div>
+                    <div class="bg-white rounded-4 p-3 mb-3 shadow-sm">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="fw-bold small">Hash Table Lookup</div>
+                                <div class="text-muted small">O(1) recipient resolution via Separate Chaining</div>
+                            </div>
+                            <span class="badge-pastel badge-info-soft">CFW100002</span>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-4 p-3 mb-3 shadow-sm">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="fw-bold small">FIFO &amp; Priority Queues</div>
+                                <div class="text-muted small">Pending transfer scheduling &amp; Max-Heap dispatch</div>
+                            </div>
+                            <span class="badge-pastel badge-pending-soft">O(log n)</span>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-4 p-3 shadow-sm">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="fw-bold small">LIFO Undo Stack &amp; BST Indexing</div>
+                                <div class="text-muted small">Compensating reversals &amp; sorted amount trees</div>
+                            </div>
+                            <span class="badge-pastel badge-success-soft">Verified</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

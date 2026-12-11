@@ -1,0 +1,228 @@
+{% extends "base.html" %}
+{% block title %}DS Laboratory – CashFlow{% endblock %}
+{% block page_heading %}Data Structures Laboratory{% endblock %}
+{% block page_subheading %}Live interactive visualizations wired to Python DS implementations via Flask APIs{% endblock %}
+
+{% block content %}
+<div class="cf-card gradient-wallet mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+        <h2 class="h5 fw-bold mb-1"><i class="bi bi-cpu me-2"></i>Interactive Algorithm &amp; Data Structure Workbench</h2>
+        <div class="small text-muted">Every Insert, Delete, Push, Pop, Enqueue, Dequeue, Search, and Sort executes real Python code on the backend.</div>
+    </div>
+    <button type="button" class="btn btn-cf-primary" id="dsResetAllBtn">
+        <i class="bi bi-arrow-clockwise me-1"></i>Reload All from SQLite
+    </button>
+</div>
+
+<!-- 1. Singly Linked List -->
+<div class="cf-card mb-4" id="sec-ll">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+        <div>
+            <h3 class="h5 fw-bold mb-1">1. Singly Linked List – Transaction History</h3>
+            <div class="small text-muted">Maintains chronological transaction nodes with head/tail pointers.</div>
+        </div>
+        <div class="d-flex flex-wrap gap-1">
+            <span class="badge-pastel bg-mint">Insert Head: O(1)</span>
+            <span class="badge-pastel bg-sky">Search: O(n)</span>
+            <span class="badge-pastel bg-pink">Delete: O(n)</span>
+        </div>
+    </div>
+    <div class="row g-2 mb-3">
+        <div class="col-md-2"><input type="text" id="llTxRef" class="form-control form-control-sm" placeholder="Ref (e.g. TXN99)"></div>
+        <div class="col-md-2"><input type="number" id="llAmount" class="form-control form-control-sm" placeholder="Amount ₹" value="650"></div>
+        <div class="col-md-2">
+            <select id="llPosition" class="form-select form-select-sm">
+                <option value="head">Insert at Head</option>
+                <option value="tail">Insert at Tail</option>
+            </select>
+        </div>
+        <div class="col-md-6 d-flex flex-wrap gap-2">
+            <button type="button" class="btn btn-sm btn-cf-primary" onclick="DSLab.llAction('insert')">Insert</button>
+            <button type="button" class="btn btn-sm btn-cf-pastel" onclick="DSLab.llAction('search')">Search Ref</button>
+            <button type="button" class="btn btn-sm btn-cf-pink" onclick="DSLab.llAction('delete')">Delete Ref</button>
+            <button type="button" class="btn btn-sm btn-light border" onclick="DSLab.llAction('reset')">Reset</button>
+        </div>
+    </div>
+    <div class="ds-stage mb-2" id="llStage"></div>
+    <div class="ds-trace-box" id="llTrace">Ready. Use Insert, Search, or Delete to inspect pointer traversal.</div>
+</div>
+
+<!-- 2. LIFO Stack -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="cf-card h-100" id="sec-stack">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <div>
+                    <h3 class="h5 fw-bold mb-1">2. Stack (LIFO) – Undo Operations</h3>
+                    <div class="small text-muted">Push &amp; Pop reversible operations in O(1).</div>
+                </div>
+                <span class="badge-pastel bg-lavender">Push/Pop: O(1)</span>
+            </div>
+            <div class="row g-2 mb-3">
+                <div class="col-4"><input type="text" id="stackRef" class="form-control form-control-sm" placeholder="Op Ref"></div>
+                <div class="col-3"><input type="number" id="stackAmt" class="form-control form-control-sm" value="350" placeholder="₹"></div>
+                <div class="col-5 d-flex gap-1">
+                    <button type="button" class="btn btn-sm btn-cf-primary" onclick="DSLab.stackAction('push')">Push</button>
+                    <button type="button" class="btn btn-sm btn-cf-pink" onclick="DSLab.stackAction('pop')">Pop</button>
+                    <button type="button" class="btn btn-sm btn-light border" onclick="DSLab.stackAction('reset')">Reset</button>
+                </div>
+            </div>
+            <div class="ds-stage mb-2" id="stackStage"></div>
+            <div class="ds-trace-box" id="stackTrace">Ready. Top frame is popped first (LIFO).</div>
+        </div>
+    </div>
+
+    <!-- 3. FIFO Queue -->
+    <div class="col-lg-6">
+        <div class="cf-card h-100" id="sec-queue">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <div>
+                    <h3 class="h5 fw-bold mb-1">3. Queue (FIFO) – Pending Transactions</h3>
+                    <div class="small text-muted">Enqueue at rear, Dequeue from front in O(1).</div>
+                </div>
+                <span class="badge-pastel bg-mint">Enqueue/Dequeue: O(1)</span>
+            </div>
+            <div class="row g-2 mb-3">
+                <div class="col-4"><input type="text" id="queueRef" class="form-control form-control-sm" placeholder="Pending Ref"></div>
+                <div class="col-3"><input type="number" id="queueAmt" class="form-control form-control-sm" value="480" placeholder="₹"></div>
+                <div class="col-5 d-flex gap-1">
+                    <button type="button" class="btn btn-sm btn-cf-primary" onclick="DSLab.queueAction('enqueue')">Enqueue</button>
+                    <button type="button" class="btn btn-sm btn-cf-mint" onclick="DSLab.queueAction('dequeue')">Dequeue</button>
+                    <button type="button" class="btn btn-sm btn-light border" onclick="DSLab.queueAction('reset')">Reset</button>
+                </div>
+            </div>
+            <div class="ds-stage mb-2" id="queueStage"></div>
+            <div class="ds-trace-box" id="queueTrace">Ready. Front transaction leaves first (FIFO).</div>
+        </div>
+    </div>
+</div>
+
+<!-- 4. Hash Table -->
+<div class="cf-card mb-4" id="sec-ht">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+        <div>
+            <h3 class="h5 fw-bold mb-1">4. Hash Table – Wallet &amp; User Lookup (Separate Chaining)</h3>
+            <div class="small text-muted">Polynomial rolling hash mod capacity with linked-chain collision resolution.</div>
+        </div>
+        <div class="d-flex gap-1">
+            <span class="badge-pastel bg-sky">Avg Lookup: O(1)</span>
+            <span class="badge-pastel bg-peach">Worst Collision: O(n)</span>
+        </div>
+    </div>
+    <div class="row g-2 mb-3">
+        <div class="col-md-3"><input type="text" id="htKey" class="form-control form-control-sm" placeholder="Wallet ID (e.g. CFW100099)"></div>
+        <div class="col-md-3"><input type="text" id="htName" class="form-control form-control-sm" placeholder="Account Name"></div>
+        <div class="col-md-6 d-flex flex-wrap gap-2">
+            <button type="button" class="btn btn-sm btn-cf-primary" onclick="DSLab.htAction('insert')">Insert</button>
+            <button type="button" class="btn btn-sm btn-cf-pastel" onclick="DSLab.htAction('search')">Search</button>
+            <button type="button" class="btn btn-sm btn-cf-pink" onclick="DSLab.htAction('delete')">Delete</button>
+            <button type="button" class="btn btn-sm btn-light border" onclick="DSLab.htAction('reset')">Reset</button>
+        </div>
+    </div>
+    <div class="ds-stage mb-2" id="htStage"></div>
+    <div class="ds-trace-box" id="htTrace">Ready. Inspect bucket indexes and collision chains.</div>
+</div>
+
+<!-- 5. Binary Search Tree -->
+<div class="cf-card mb-4" id="sec-bst">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+        <div>
+            <h3 class="h5 fw-bold mb-1">5. Binary Search Tree – Transaction Amount Indexing</h3>
+            <div class="small text-muted">Left subtree &lt; root &lt; right subtree. Inorder yields sorted amounts.</div>
+        </div>
+        <div class="d-flex gap-1">
+            <span class="badge-pastel bg-mint">Insert/Search: O(log n) avg</span>
+            <span class="badge-pastel bg-lavender">Inorder: O(n)</span>
+        </div>
+    </div>
+    <div class="row g-2 mb-3">
+        <div class="col-md-3"><input type="number" id="bstAmount" class="form-control form-control-sm" value="1500" placeholder="Amount (₹)"></div>
+        <div class="col-md-3"><input type="text" id="bstRef" class="form-control form-control-sm" placeholder="Optional Tx Ref"></div>
+        <div class="col-md-6 d-flex flex-wrap gap-2">
+            <button type="button" class="btn btn-sm btn-cf-primary" onclick="DSLab.bstAction('insert')">Insert</button>
+            <button type="button" class="btn btn-sm btn-cf-pastel" onclick="DSLab.bstAction('search')">Search Amount</button>
+            <button type="button" class="btn btn-sm btn-cf-pink" onclick="DSLab.bstAction('delete')">Delete Amount</button>
+            <button type="button" class="btn btn-sm btn-light border" onclick="DSLab.bstAction('reset')">Reset</button>
+        </div>
+    </div>
+    <div class="ds-stage mb-2" id="bstStage"></div>
+    <div class="ds-trace-box" id="bstTrace">Ready. Insert or search transaction amounts.</div>
+</div>
+
+<!-- 6. Max-Heap Priority Queue -->
+<div class="cf-card mb-4" id="sec-pq">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+        <div>
+            <h3 class="h5 fw-bold mb-1">6. Priority Queue (Max-Heap) – Priority Transaction Processing</h3>
+            <div class="small text-muted">Manual binary max-heap array; highest priority (1-10) stays at root index 0.</div>
+        </div>
+        <div class="d-flex gap-1">
+            <span class="badge-pastel bg-peach">Insert: O(log n)</span>
+            <span class="badge-pastel bg-pink">Extract Max: O(log n)</span>
+        </div>
+    </div>
+    <div class="row g-2 mb-3">
+        <div class="col-md-2"><input type="text" id="pqRef" class="form-control form-control-sm" placeholder="Tx Ref"></div>
+        <div class="col-md-2"><input type="number" id="pqPriority" min="1" max="10" value="9" class="form-control form-control-sm" placeholder="Priority 1-10"></div>
+        <div class="col-md-2"><input type="number" id="pqAmt" value="1200" class="form-control form-control-sm" placeholder="Amount ₹"></div>
+        <div class="col-md-6 d-flex flex-wrap gap-2">
+            <button type="button" class="btn btn-sm btn-cf-primary" onclick="DSLab.pqAction('insert')">Insert</button>
+            <button type="button" class="btn btn-sm btn-cf-mint" onclick="DSLab.pqAction('extract_max')">Extract Max</button>
+            <button type="button" class="btn btn-sm btn-light border" onclick="DSLab.pqAction('reset')">Reset</button>
+        </div>
+    </div>
+    <div class="ds-stage mb-2" id="pqStage"></div>
+    <div class="ds-trace-box" id="pqTrace">Ready. Heap root always holds highest priority.</div>
+</div>
+
+<!-- 7. Sorting Algorithms Demonstration -->
+<div class="cf-card" id="sec-sort">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+        <div>
+            <h3 class="h5 fw-bold mb-1">7. Sorting Algorithms Demonstration</h3>
+            <div class="small text-muted">Run manual Bubble, Selection, Merge, or Quick Sort on live DB transactions or custom inputs.</div>
+        </div>
+        <div class="d-flex flex-wrap gap-1">
+            <span class="badge-pastel bg-pink">Bubble/Selection: O(n&sup2;)</span>
+            <span class="badge-pastel bg-mint">Merge/Quick: O(n log n)</span>
+        </div>
+    </div>
+    <div class="row g-2 mb-3">
+        <div class="col-md-2">
+            <select id="sortAlgo" class="form-select form-select-sm">
+                <option value="bubble">Bubble Sort</option>
+                <option value="selection">Selection Sort</option>
+                <option value="merge" selected>Merge Sort</option>
+                <option value="quick">Quick Sort</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <select id="sortKey" class="form-select form-select-sm">
+                <option value="amount_paise">Amount</option>
+                <option value="created_at">Date/Time</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <select id="sortOrder" class="form-select form-select-sm">
+                <option value="asc">Ascending</option>
+                <option value="desc">Descending</option>
+            </select>
+        </div>
+        <div class="col-md-4">
+            <input type="text" id="sortCustom" class="form-control form-control-sm" placeholder="Optional custom ₹ list: 900, 150, 4200, 300">
+        </div>
+        <div class="col-md-2">
+            <button type="button" class="btn btn-sm btn-cf-primary w-100" onclick="DSLab.runSort()">Sort Now</button>
+        </div>
+    </div>
+    <div class="ds-stage mb-2" id="sortStage">Click "Sort Now" to execute and visualize pass-by-pass snapshots.</div>
+    <div class="ds-trace-box" id="sortTrace">Waiting for execution...</div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+window.DS_LAB_INITIAL_STATE = {{ initial_state | tojson }};
+</script>
+<script src="{{ url_for('static', filename='js/ds_lab.js') }}"></script>
+{% endblock %}

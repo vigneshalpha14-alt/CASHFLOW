@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Analytics – CashFlow{% endblock %}
+{% block page_heading %}Transaction Analytics &amp; Reports{% endblock %}
+{% block page_subheading %}Real-time financial insights and Pandas monthly CSV reporting{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-end mb-3">
+    <a href="{{ url_for('analytics.export_monthly_csv') }}" class="btn btn-cf-mint">
+        <i class="bi bi-file-earmark-arrow-down me-2"></i>Download Monthly Report (CSV)
+    </a>
+</div>
+
+<!-- Top KPI Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="stat-card bg-mint">
+            <div class="small text-muted fw-semibold">Total Income</div>
+            <div class="h3 fw-bold mt-1 mb-0">{{ analytics.total_income_formatted }}</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card bg-pink">
+            <div class="small text-muted fw-semibold">Total Expenses</div>
+            <div class="h3 fw-bold mt-1 mb-0">{{ analytics.total_expense_formatted }}</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card bg-lavender">
+            <div class="small text-muted fw-semibold">Net Wallet Activity</div>
+            <div class="h3 fw-bold mt-1 mb-0">{{ analytics.net_activity_formatted }}</div>
+        </div>
+    </div>
+</div>
+
+<!-- Spending Windows & Metrics -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-lg-2">
+        <div class="cf-card text-center p-3">
+            <div class="small text-muted">Daily Spend</div>
+            <div class="fw-bold fs-5 mt-1">{{ analytics.daily_spending_formatted }}</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-2">
+        <div class="cf-card text-center p-3">
+            <div class="small text-muted">Weekly Spend</div>
+            <div class="fw-bold fs-5 mt-1">{{ analytics.weekly_spending_formatted }}</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-2">
+        <div class="cf-card text-center p-3">
+            <div class="small text-muted">Monthly Spend</div>
+            <div class="fw-bold fs-5 mt-1">{{ analytics.monthly_spending_formatted }}</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-2">
+        <div class="cf-card text-center p-3">
+            <div class="small text-muted">Highest Tx</div>
+            <div class="fw-bold fs-5 mt-1">{{ analytics.highest_tx_formatted }}</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-2">
+        <div class="cf-card text-center p-3">
+            <div class="small text-muted">Average Tx</div>
+            <div class="fw-bold fs-5 mt-1">{{ analytics.avg_tx_formatted }}</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-2">
+        <div class="cf-card text-center p-3 bg-sky">
+            <div class="small text-muted">Top Category</div>
+            <div class="fw-bold fs-6 mt-1">{{ analytics.top_category }}</div>
+        </div>
+    </div>
+</div>
+
+<!-- 4 Interactive Chart.js Visualizations -->
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="cf-card">
+            <h2 class="h6 fw-bold mb-3">Income vs Expense (Bar Chart)</h2>
+            <div style="height: 290px;"><canvas id="analyticsBarChart"></canvas></div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="cf-card">
+            <h2 class="h6 fw-bold mb-3">Monthly Spending Trend (Line Chart)</h2>
+            <div style="height: 290px;"><canvas id="analyticsLineChart"></canvas></div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="cf-card">
+            <h2 class="h6 fw-bold mb-3">Transaction Category Breakdown (Doughnut)</h2>
+            <div style="height: 290px;"><canvas id="analyticsDoughnutChart"></canvas></div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="cf-card">
+            <h2 class="h6 fw-bold mb-3">Monthly Transaction Activity Volume</h2>
+            <div style="height: 290px;"><canvas id="analyticsActivityChart"></canvas></div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const chartData = {{ analytics.charts | tojson }};
+    if (window.CashFlowCharts) {
+        window.CashFlowCharts.renderAnalyticsPageCharts(chartData);
+    }
+});
+</script>
+{% endblock %}

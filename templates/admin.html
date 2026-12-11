@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard – CashFlow{% endblock %}
+{% block page_heading %}Administrator Control Panel{% endblock %}
+{% block page_subheading %}Platform-wide monitoring, user governance, suspicious alerts, and queue dispatch{% endblock %}
+
+{% block content %}
+<!-- System KPIs -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-lg-3">
+        <div class="stat-card bg-lavender">
+            <div class="small text-muted fw-semibold">Registered Users</div>
+            <div class="h3 fw-bold mt-1 mb-0">{{ kpis.total_users }}</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="stat-card bg-mint">
+            <div class="small text-muted fw-semibold">Total Platform Balance</div>
+            <div class="h3 fw-bold mt-1 mb-0">{{ kpis.total_balance_formatted }}</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="stat-card bg-sky">
+            <div class="small text-muted fw-semibold">Transactions (OK / Pend / Fail)</div>
+            <div class="h5 fw-bold mt-2 mb-0">{{ kpis.total_tx }} ({{ kpis.success_tx }} / {{ kpis.pending_tx }} / {{ kpis.failed_tx }})</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="stat-card bg-pink">
+            <div class="small text-muted fw-semibold">Suspicious Alerts</div>
+            <div class="h3 fw-bold mt-1 mb-0">{{ kpis.suspicious_tx }}</div>
+        </div>
+    </div>
+</div>
+
+<!-- Admin Actions & Queue Controls -->
+<div class="cf-card mb-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <div class="d-flex flex-wrap gap-2">
+        <form method="POST" action="{{ url_for('admin.admin_process_fifo') }}">
+            <button type="submit" class="btn btn-sm btn-cf-mint" {% if pending_queue.size == 0 %}disabled{% endif %}>
+                <i class="bi bi-play-fill me-1"></i>Process Global FIFO ({{ pending_queue.size }})
+            </button>
+        </form>
+        <form method="POST" action="{{ url_for('admin.admin_process_priority') }}">
+            <button type="submit" class="btn btn-sm btn-cf-pastel" {% if priority_queue.size == 0 %}disabled{% endif %}>
+                <i class="bi bi-lightning-fill me-1"></i>Process Global Priority ({{ priority_queue.size }})
+            </button>
+        </form>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('transactions.history', scope='all') }}" class="btn btn-sm btn-cf-pastel">All Transactions Ledger</a>
+        <a href="{{ url_for('admin.export_system_report') }}" class="btn btn-sm btn-cf-primary">
+            <i class="bi bi-file-earmark-spreadsheet me-1"></i>System Report (CSV)
+        </a>
+    </div>
+</div>
+
+<!-- User Directory + Search -->
+<div class="cf-card mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <h2 class="h6 fw-bold mb-0">Registered Users &amp; Wallets</h2>
+        <form method="GET" action="{{ url_for('admin.dashboard') }}" class="d-flex gap-2">
+            <input type="text" name="search_user" value="{{ search_user }}" class="form-control form-control-sm" placeholder="Search username, email, CFW...">
+            <button type="submit" class="btn btn-sm btn-cf-primary">Search</button>
+        </form>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-cf">
+            <thead>
+                <tr>
+                    <th>User</th>
+                    <th>Wallet ID</th>
+                    <th>Role</th>
+                    <th>Balance</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for u in users %}
+                <tr>
+                    <td>
+                        <div class="fw-bold">{{ u.full_name }}</div>
+                        <div class="small text-muted">@{{ u.username }} &bull; {{ u.email }}</div>
+                    </td>
+                    <td class="mono fw-semibold">{{ u.wallet_code }}</td>
+                    <td><span class="badge-pastel bg-lavender text-capitalize">{{ u.role }}</span></td>
+                    <td class="fw-bold">{{ u.balance_formatted }}</td>
+                    <td>
+                        <span class="badge-pastel {% if u.is_active %}badge-success-soft{% else %}badge-failed-soft{% endif %}">
+                            {{ 'Active' if u.is_active else 'Suspended' }}
+                        </span>
+                    </td>
+                    <td class="d-flex gap-2">
+                        <a href="{{ url_for('admin.dashboard', inspect_user_id=u.id) }}" class="btn btn-sm btn-cf-pastel">History</a>
+                        {% if u.id != user.id %}
+                        <form method="POST" action="{{ url_for('admin.toggle_user_status', user_id=u.id) }}">
+                            <button type="submit" class="btn btn-sm {% if u.is_active %}btn-cf-pink{% else %}btn-cf-mint{% endif %}">
+                                {{ 'Suspend' if u.is_active else 'Activate' }}
+                            </button>
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% if selected_user %}
+<div class="cf-card mb-4 border-2" style="border-color: var(--cf-lavender-deep);">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h6 fw-bold mb-0">Inspected Account: {{ selected_user.full_name }} ({{ selected_user.wallet_code }}) &bull; {{ selected_user.balance_formatted }}</h2>
+        <a href="{{ url_for('admin.dashboard') }}" class="btn btn-sm btn-light border">Close</a>
+    </div>
+    {% if selected_user_txs %}
+    <div class="table-responsive">
+        <table class="table table-cf">
+            <thead><tr><th>Ref</th><th>Type</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead>
+            <tbody>
+            {% for tx in selected_user_txs %}
+                <tr>
+                    <td><a href="{{ url_for('transactions.detail', tx_ref=tx.tx_ref) }}" class="mono fw-semibold">{{ tx.tx_ref }}</a></td>
+                    <td>{{ tx.display_type }}</td>
+                    <td class="fw-bold">{{ tx.amount_formatted }}</td>
+                    <td>{{ tx.status }}</td>
+                    <td class="small text-muted">{{ tx.created_at }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="text-muted small mb-0">No transactions found for this user.</p>
+    {% endif %}
+</div>
+{% endif %}
+
+<!-- Suspicious Activity + System Analytics -->
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="cf-card h-100">
+            <h2 class="h6 fw-bold mb-3"><i class="bi bi-shield-exclamation me-2 text-danger"></i>Suspicious Activity Monitor</h2>
+            {% if suspicious_txs %}
+            <div class="d-flex flex-column gap-2">
+                {% for stx in suspicious_txs %}
+                <div class="p-3 rounded-4 bg-pink border">
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ url_for('transactions.detail', tx_ref=stx.tx_ref) }}" class="mono fw-bold text-dark">{{ stx.tx_ref }}</a>
+                        <strong>{{ stx.amount_formatted }}</strong>
+                    </div>
+                    <div class="small mt-1">{{ stx.suspicious_reason }}</div>
+                    <div class="small text-muted mt-1">{{ stx.sender_label }} &rarr; {{ stx.receiver_label }}</div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-muted small mb-0">No suspicious transactions flagged.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="cf-card h-100">
+            <h2 class="h6 fw-bold mb-3">Platform Monthly Volume</h2>
+            <div style="height: 260px;"><canvas id="adminSystemChart"></canvas></div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const chartData = {{ system_analytics.charts | tojson }};
+    if (window.CashFlowCharts) {
+        window.CashFlowCharts.renderAdminChart(chartData);
+    }
+});
+</script>
+{% endblock %}

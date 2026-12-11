@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Notifications – CashFlow{% endblock %}
+{% block page_heading %}Notifications &amp; Alerts{% endblock %}
+{% block page_subheading %}Payment alerts, low-balance notices, and security warnings{% endblock %}
+
+{% block content %}
+<div class="cf-card">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="h6 fw-bold mb-0">All Alerts ({{ notifications|length }})</h2>
+        <form method="POST" action="{{ url_for('wallet.read_all_notifications') }}">
+            <button type="submit" class="btn btn-sm btn-cf-pastel">Mark All as Read</button>
+        </form>
+    </div>
+
+    {% if notifications %}
+    <div class="d-flex flex-column gap-3">
+        {% for n in notifications %}
+        <div class="p-3 rounded-4 border {% if not n.is_read %}bg-sky{% else %}bg-cream{% endif %} d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <div class="d-flex align-items-center gap-2">
+                    <span class="badge-pastel {% if n.notif_type in ('failed', 'security') %}badge-failed-soft{% elif n.notif_type == 'low_balance' %}badge-pending-soft{% elif n.notif_type in ('received', 'success') %}badge-success-soft{% else %}badge-info-soft{% endif %} text-capitalize">
+                        {{ n.notif_type.replace('_', ' ') }}
+                    </span>
+                    <strong class="small">{{ n.title }}</strong>
+                    {% if not n.is_read %}<span class="badge bg-primary rounded-pill">Unread</span>{% endif %}
+                </div>
+                <div class="mt-1">{{ n.message }}</div>
+                <div class="small text-muted mt-1">{{ n.created_at }}</div>
+            </div>
+            <div class="d-flex gap-2">
+                {% if n.tx_ref %}
+                <a href="{{ url_for('transactions.detail', tx_ref=n.tx_ref) }}" class="btn btn-sm btn-cf-pastel">Receipt</a>
+                {% endif %}
+                {% if not n.is_read %}
+                <form method="POST" action="{{ url_for('wallet.read_notification', notif_id=n.id) }}">
+                    <button type="submit" class="btn btn-sm btn-cf-mint">Mark Read</button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="text-muted mb-0">No notifications yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

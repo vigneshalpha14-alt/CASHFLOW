@@ -137,7 +137,7 @@ def test_pending_fifo_and_priority_queue_processing(test_app):
         conn.close()
 
 
-def test_routes_ds_lab_analytics_csv_and_admin(client):
+def test_routes_analytics_csv_and_admin(client):
     # Login as user aarav
     client.post("/login", data={"identifier": "aarav", "password": "password123"})
 
@@ -150,21 +150,10 @@ def test_routes_ds_lab_analytics_csv_and_admin(client):
         "/transactions",
         "/analytics",
         "/notifications",
-        "/ds-lab",
         "/profile",
     ]:
         resp = client.get(path)
         assert resp.status_code == 200, f"Failed on {path}"
-
-    # DS Lab API tests
-    r_ll = client.post("/api/ds-lab/linked-list/insert", json={"tx_ref": "LAB100", "amount_inr": 450})
-    assert r_ll.status_code == 200
-    assert r_ll.get_json()["result"]["tx_ref"] == "LAB100"
-
-    r_sort = client.post("/api/ds-lab/sort", json={"algorithm": "quick", "custom_amounts": "500, 120, 890, 200"})
-    assert r_sort.status_code == 200
-    amounts = [it["amount_paise"] for it in r_sort.get_json()["sorted_items"]]
-    assert amounts == [12000, 20000, 50000, 89000]
 
     # Pandas CSV Export
     csv_resp = client.get("/transactions/export-csv")

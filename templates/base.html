@@ -70,7 +70,7 @@
                 </li>
             </ul>
 
-            <div class="nav-section-label">Insights &amp; DS</div>
+            <div class="nav-section-label">Insights</div>
             <ul class="sidebar-nav">
                 <li>
                     <a class="sidebar-link {% if request.endpoint in ('transactions.history', 'transactions.detail') %}active{% endif %}" href="{{ url_for('transactions.history') }}">
@@ -80,11 +80,6 @@
                 <li>
                     <a class="sidebar-link {% if request.endpoint == 'analytics.overview' %}active{% endif %}" href="{{ url_for('analytics.overview') }}">
                         <i class="bi bi-bar-chart-line-fill"></i> Analytics
-                    </a>
-                </li>
-                <li>
-                    <a class="sidebar-link {% if request.endpoint == 'ds_lab.laboratory' %}active{% endif %}" href="{{ url_for('ds_lab.laboratory') }}">
-                        <i class="bi bi-diagram-3-fill"></i> DS Laboratory
                     </a>
                 </li>
                 <li>
@@ -128,7 +123,7 @@
                 </button>
                 <div>
                     <h1 class="h5 fw-bold mb-0">{% block page_heading %}CashFlow Dashboard{% endblock %}</h1>
-                    <div class="small text-muted">{% block page_subheading %}Pastel Digital Wallet &amp; Data Structures Platform{% endblock %}</div>
+                    <div class="small text-muted">{% block page_subheading %}Pastel Digital Wallet Platform{% endblock %}</div>
                 </div>
             </div>
             <div class="d-flex align-items-center gap-2">

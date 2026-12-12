@@ -1,6 +1,6 @@
 # CashFlow – Digital Wallet Transaction Management System
 
-**Category:** College Data Structures (DS) Mini Project  
+**Category:** College Mini Project  
 **Theme:** Modern Pastel Fintech Dashboard  
 **Tech Stack:** Python, Flask, SQLite, HTML5, CSS3, JavaScript, Bootstrap 5, Chart.js, Pandas
 
@@ -8,7 +8,7 @@
 
 ## 1. Project Overview
 
-**CashFlow** is a full-stack digital wallet simulation inspired by Google Pay, PhonePe, and Paytm. Every core feature in the application is backed by manually implemented Python data structures and sorting algorithms, paired with atomic SQLite transactions (storing monetary amounts in integer paise) and an interactive **DS Laboratory**.
+**CashFlow** is a full-stack digital wallet simulation inspired by Google Pay, PhonePe, and Paytm. Every core feature in the application is backed by manually implemented Python data structures and sorting algorithms, paired with atomic SQLite transactions (storing monetary amounts in integer paise).
 
 ---
 
@@ -48,7 +48,7 @@
 
 ---
 
-## 4. Data Structures & Algorithms Implemented
+## 4. Backend Modules
 
 | Module | Data Structure / Algorithm | Application Feature | Time Complexities |
 | :--- | :--- | :--- | :--- |
@@ -58,13 +58,13 @@
 | `data_structures/hash_table.py` | **Hash Table (Separate Chaining)** | Fast recipient wallet ID & username lookup with collision chains | Avg Lookup/Insert: `O(1)`, Worst: `O(n)` |
 | `data_structures/binary_search_tree.py` | **Binary Search Tree** | Transaction amount indexing, inorder sorting, min/max amount lookup | Avg Insert/Search: `O(log n)`, Inorder: `O(n)` |
 | `data_structures/priority_queue.py` | **Max-Heap Priority Queue** | Priority-based pending transfer processing without `heapq` | Insert / Extract Max: `O(log n)` |
-| `data_structures/sorting_algorithms.py` | **Bubble, Selection, Merge, Quick Sort** | Transaction history sorting & live DS Lab pass-by-pass comparison | Bubble/Selection: `O(n^2)`, Merge/Quick: `O(n log n)` |
+| `data_structures/sorting_algorithms.py` | **Bubble, Selection, Merge, Quick Sort** | Transaction history sorting | Bubble/Selection: `O(n^2)`, Merge/Quick: `O(n log n)` |
 
 ---
 
 ## 5. Running Automated Tests
 
-Run the full `pytest` suite covering all 7 data structures, sorting algorithms, wallet atomic transfers, queues, undo stack, CSV exports, and Flask routes:
+Run the full `pytest` suite covering the backend modules, wallet atomic transfers, queues, undo stack, CSV exports, and Flask routes:
 
 ```powershell
 pytest -v

@@ -10,7 +10,6 @@ from routes import get_current_user
 from routes.admin import admin_bp
 from routes.analytics import analytics_bp
 from routes.auth import auth_bp
-from routes.ds_lab import ds_lab_bp
 from routes.transactions import transactions_bp
 from routes.wallet import wallet_bp
 
@@ -35,7 +34,6 @@ def create_app(test_config: dict | None = None) -> Flask:
     app.register_blueprint(transactions_bp)
     app.register_blueprint(analytics_bp)
     app.register_blueprint(admin_bp)
-    app.register_blueprint(ds_lab_bp)
 
     @app.context_processor
     def inject_globals():

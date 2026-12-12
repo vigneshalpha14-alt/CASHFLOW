@@ -170,7 +170,7 @@ class TransactionBST:
         return {"amount_paise": curr.amount_paise, "transactions": curr.transactions}
 
     def delete_amount(self, amount_paise: int) -> dict[str, Any]:
-        """Delete an amount node from the BST (used in DS Laboratory)."""
+        """Delete an amount node from the BST."""
         target = int(amount_paise)
         steps: list[str] = []
         deleted_flag = False
